@@ -1,7 +1,7 @@
 # Verademo API  
   
 ## What is this about  
-Verademo API is a simple API for the Verademo Dart Application that can be found here: [https://github.com/veracode/verademo-javascript-api](https://github.com/veracode/verademo-javascript-api). It allows you to use almost the same functionality as the web application, only as an API.   
+Verademo API is a simple API for the Verademo Dart Application that can be found here: [https://github.com/veracode/verademo-javascript-api](https://github.com/veracode/verademo-javascript-api). It allows you to use almost the same functionality as the web application, only as an API AND UI.
 It's used as a demo application to run static code analysis, software composition analysis and dynamic API scanning. There will be findings for all different type of scanning technologies.  
 Static Findings  
 <img src="https://github.com/veracode-demo-labs/verademo-javascript-api/blob/main/pictures/static_findings.png" width="800" />  
