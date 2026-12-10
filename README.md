@@ -9,7 +9,7 @@ Static Findings
 Dynamic Findings  
 <img src="https://github.com/veracode-demo-labs/verademo-javascript-api/blob/main/pictures/dynamic_findings.png" width="800" />  
   
-SCA Findings  
+SCA Findings  -Test
 <img src="https://github.com/veracode-demo-labs/verademo-javascript-api/blob/main/pictures/sca_findings.png" width="800" /> 
 
 Swagger and Postman Collection Files: [Inside public folder](https://github.com/veracode-demo-labs/verademo-javascript-api/tree/main/public)
