@@ -14,7 +14,7 @@ SCA Findings
 
 Swagger and Postman Collection Files: [Inside public folder](https://github.com/veracode-demo-labs/verademo-javascript-api/tree/main/public)
   
-## How to build and run
+## How to build and run test
 There are two ways to run this API: using **docker compose**, or **running locally**. This API is most easily run as a docker multi-container app with the API and database being the two sub-containers. The database is configured in ``db.config.js`` and currently points to a MySQL db container.
 
 ### Docker (Recommended)
