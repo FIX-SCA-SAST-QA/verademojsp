@@ -8,19 +8,16 @@ module.exports = (req, res, next) => {
     const myToken = authHeader.split(': ')
     console.log('Check user auth with token:')
     console.log("===========================")
-    console.log(myToken[1])
+    console.log(JSON.stringify(myToken[1]))
     console.log("===========================")
     const creds = myToken[1].split('_')
 
 
     db.query(
         
-        //bad code - SQLi
-        `SELECT * from users where username='`+creds[0]+`' and password='`+creds[1]+`'`,
-    
-        //good code
-        //`SELECT * from users where password = ?`,
-        //[myToken[1]],
+        //good code - using parameterized query
+        `SELECT * from users where username = ? and password = ?`,
+        [creds[0], creds[1]],
         (error, results, fields) => {
             console.log('Results: ' + results)
             if (error || results.length == '0') {
