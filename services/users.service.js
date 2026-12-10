@@ -21,8 +21,8 @@ exports.getUsers = (callback) => {
 
 exports.getUser = (username, callback) => {
   db.query(
-    "select * from users where username='" + username + "';",
-
+    "select * from users where username=?",
+    [username],
     (error, results, fields) => {
       if (error) {
         return callback(error);
@@ -41,9 +41,9 @@ exports.ignore = (blabberUsername, username, callback) => {
       if (error) {
         return callback(error);
       }
-      sqlQuery = "SELECT blab_name FROM users WHERE username = '" + blabberUsername + "'";
-      console.log(sqlQuery);
-      db.query(sqlQuery, (error, results) => {
+      sqlQuery = "SELECT blab_name FROM users WHERE username = ?";
+      console.log(JSON.stringify(sqlQuery));
+      db.query(sqlQuery, [blabberUsername], (error, results) => {
         if(error){
           return callback(error);
         }
@@ -52,9 +52,9 @@ exports.ignore = (blabberUsername, username, callback) => {
           console.log('result found');
           /* START EXAMPLE VULNERABILITY */
           let event = username + " is now ignoring " + blabberUsername + " (" + results[0].blab_name + ")";
-          sqlQuery = "INSERT INTO users_history (blabber, event) VALUES (\"" + username + "\", \"" + event + "\")";
-          console.log(sqlQuery);
-          db.query(sqlQuery, (error, results) => {
+          sqlQuery = "INSERT INTO users_history (blabber, event) VALUES (?, ?)";
+          console.log(JSON.stringify(sqlQuery));
+          db.query(sqlQuery, [username, event], (error, results) => {
             if (error)
             {
               return callback(error);
@@ -84,9 +84,9 @@ exports.listen = (blabberUsername, username, callback) => {
       if (error) {
         return callback(error);
       }
-      sqlQuery = "SELECT blab_name FROM users WHERE username = '" + blabberUsername + "'";
-      console.log(sqlQuery);
-      db.query(sqlQuery, (error, results) => {
+      sqlQuery = "SELECT blab_name FROM users WHERE username = ?";
+      console.log(JSON.stringify(sqlQuery));
+      db.query(sqlQuery, [blabberUsername], (error, results) => {
         if(error){
           return callback(error);
         }
@@ -94,9 +94,9 @@ exports.listen = (blabberUsername, username, callback) => {
           console.log('result found');
           /* START EXAMPLE VULNERABILITY */
           let event = username + " started listening to " + blabberUsername + " (" + results[0].blab_name + ")";
-          sqlQuery = "INSERT INTO users_history (blabber, event) VALUES (\"" + username + "\", \"" + event + "\")";
-          console.log(sqlQuery);
-          db.query(sqlQuery, (error, results) => {
+          sqlQuery = "INSERT INTO users_history (blabber, event) VALUES (?, ?)";
+          console.log(JSON.stringify(sqlQuery));
+          db.query(sqlQuery, [username, event], (error, results) => {
             if (error){
               return callback(error);
             }
@@ -167,11 +167,10 @@ exports.getProfileInfo = (username, callback) => {
   
     eventPromise = new Promise((resolve, reject) => {
       let events = [];
-      let sqlMyEvents = "select event from users_history where blabber=\"" + username
-          + "\" ORDER BY eventid DESC; ";
-		  console.log(sqlMyEvents);
+      let sqlMyEvents = "select event from users_history where blabber=? ORDER BY eventid DESC";
+		  console.log(JSON.stringify(sqlMyEvents));
       //Second way of making query using regular for loop
-      db.query(sqlMyEvents, (error, results) => {
+      db.query(sqlMyEvents, [username], (error, results) => {
         if(error){
           reject(error);
         }
@@ -185,9 +184,9 @@ exports.getProfileInfo = (username, callback) => {
     })
 
     otherLocals = new Promise((resolve, reject) => {
-      let sql = "SELECT username, real_name, blab_name, totp_secret FROM users WHERE username = '" + username + "'";
-      console.log(sql);
-      db.query(sql, (error, results) => {
+      let sql = "SELECT username, real_name, blab_name, totp_secret FROM users WHERE username = ?";
+      console.log(JSON.stringify(sql));
+      db.query(sql, [username], (error, results) => {
         if(error)
         {
           reject(error);
@@ -214,11 +213,10 @@ exports.getProfileInfo = (username, callback) => {
 
 exports.getEvents = (username, callback) => {
   let events = [];
-    let sqlMyEvents = "select event from users_history where blabber=\"" + username
-        + "\" ORDER BY eventid DESC; ";
-    console.log(sqlMyEvents);
+    let sqlMyEvents = "select event from users_history where blabber=? ORDER BY eventid DESC";
+    console.log(JSON.stringify(sqlMyEvents));
     //Second way of making query using regular for loop
-    db.query(sqlMyEvents, (error, results) => {
+    db.query(sqlMyEvents, [username], (error, results) => {
       if(error){
         return callback(error);
       }
@@ -259,7 +257,7 @@ exports.updateProfile = async (data, callback) => {
 			console.log("Preparing the duplicate username check Prepared Statement");
 			let result = await query("SELECT username FROM users WHERE username=?", [newUsername])
 			if (result.length != 0) {
-				console.info("Username: " + username + " already exists. Try again.");
+				console.info("Username: " + JSON.stringify(username) + " already exists. Try again.");
 				exists = true;
 			}
 		} catch (err) {
@@ -356,11 +354,11 @@ exports.getBlabbers = (username, sort, callback) => {
 
 exports.userLogin = (data, callback) => {
   let hashedPassword = crypto.createHash('md5').update(data.password).digest('hex')
-  console.log('hashed pass: '+hashedPassword)
+  console.log('hashed pass: '+JSON.stringify(hashedPassword))
   db.query(
     //bad code - SQLi
-    `SELECT password from users where username='`+data.username+`' and password='`+hashedPassword+`'`,
-
+    `SELECT password from users where username=? and password=?`,
+    [data.username, hashedPassword],
     //good code
     //`SELECT * from users where username = ? and password = ?,
     //[data.username, hashedPassword],
@@ -400,20 +398,15 @@ exports.register = async (data, callback) => {
 		// // Execute the query
 		mysqlCurrentDateTime = moment().format("YYYY-MM-DD HH:mm:ss")
 
-		let query = "insert into users (username, password, totp_secret, created_at, real_name, blab_name) values(";
-		query += "'" + username + "',";
-		query += "'" + crypto.createHash('md5').update(password).digest("hex") + "',";
-		query += "'" + speakeasy.generateSecret({ length: 20 }).base32 + "',";
-		query += "'" + mysqlCurrentDateTime + "',";
-		query += "'" + realName + "',";
-		query += "'" + blabName + "'";
-		query += ");";
+		let queryStr = "insert into users (username, password, totp_secret, created_at, real_name, blab_name) values(?, ?, ?, ?, ?, ?)";
+		let hashedPassword = crypto.createHash('md5').update(password).digest("hex");
+		let totpSecret = speakeasy.generateSecret({ length: 20 }).base32;
 		// START BAD CODE
-		console.log(query);
+		console.log(JSON.stringify(queryStr));
 		// END BAD CODE 
 
     //Query the db
-		db.query(query, (error, results) => {
+		db.query(queryStr, [username, hashedPassword, totpSecret, mysqlCurrentDateTime, realName, blabName], (error, results) => {
       if (error){
         console.log('error occurred');
         return callback(error);
